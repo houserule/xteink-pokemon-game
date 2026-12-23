@@ -323,7 +323,8 @@ void CrossPointSettings::validateFrontButtonMapping(CrossPointSettings& settings
 }
 
 bool CrossPointSettings::isTwoFingerSwipeActionAvailable(const uint8_t action, const bool frontlightPresent,
-                                                         const bool hasColorTemperature) {
+                                                         const bool hasColorTemperature,
+                                                         const bool tiltPageTurnAvailable) {
   switch (static_cast<TWO_FINGER_SWIPE_ACTION>(action)) {
     case TWO_FINGER_SWIPE_NOT_SET:
     case TWO_FINGER_SWIPE_BACK_HOME:
@@ -335,6 +336,8 @@ bool CrossPointSettings::isTwoFingerSwipeActionAvailable(const uint8_t action, c
     case TWO_FINGER_SWIPE_INCREASE_FONT_SIZE:
     case TWO_FINGER_SWIPE_DECREASE_FONT_SIZE:
       return true;
+    case TWO_FINGER_SWIPE_TOGGLE_TILT_PAGE_TURN:
+      return tiltPageTurnAvailable;
     case TWO_FINGER_SWIPE_INCREASE_BRIGHTNESS:
     case TWO_FINGER_SWIPE_DECREASE_BRIGHTNESS:
       return frontlightPresent;
@@ -358,7 +361,8 @@ bool CrossPointSettings::normalizeTwoFingerSwipeActions(CrossPointSettings& sett
 
   for (const auto field : fields) {
     uint8_t& action = settings.*field;
-    if (!isTwoFingerSwipeActionAvailable(action, frontlightPresent, hasColorTemperature)) {
+    if (!isTwoFingerSwipeActionAvailable(action, frontlightPresent, hasColorTemperature,
+                       QuickActions::supportsTiltPageTurn())) {
       action = TWO_FINGER_SWIPE_NOT_SET;
       changed = true;
     }
@@ -865,7 +869,8 @@ bool CrossPointSettings::fromJson(JsonVariantConst doc, bool importingCrossPoint
   if (normalizeTwoFingerSwipeActions(*this)) needsResave = true;
   for (const auto field : {&CrossPointSettings::leftEdgeUp, &CrossPointSettings::leftEdgeDown,
                            &CrossPointSettings::rightEdgeUp, &CrossPointSettings::rightEdgeDown}) {
-    if (!isTwoFingerSwipeActionAvailable(this->*field, Frontlight.present(), Frontlight.hasColorTemperature())) {
+    if (!isTwoFingerSwipeActionAvailable(this->*field, Frontlight.present(), Frontlight.hasColorTemperature(),
+                       QuickActions::supportsTiltPageTurn())) {
       this->*field = TWO_FINGER_SWIPE_NOT_SET;
       needsResave = true;
     }

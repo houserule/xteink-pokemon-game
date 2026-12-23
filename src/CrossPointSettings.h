@@ -177,6 +177,7 @@ class CrossPointSettings : public PersistableStore<CrossPointSettings> {
     TWO_FINGER_SWIPE_HOME_READER,
     TWO_FINGER_SWIPE_SELECT_CHAPTER,
     TWO_FINGER_SWIPE_TOGGLE_PAGE_TURN_GESTURES,
+    TWO_FINGER_SWIPE_TOGGLE_TILT_PAGE_TURN,
     TWO_FINGER_SWIPE_ACTION_COUNT,
   };
 
@@ -1018,7 +1019,8 @@ class CrossPointSettings : public PersistableStore<CrossPointSettings> {
 
   static void validateFrontButtonMapping(CrossPointSettings& settings);
   static void validateReaderFrontButtonMapping(CrossPointSettings& settings);
-  static bool isTwoFingerSwipeActionAvailable(uint8_t action, bool frontlightPresent, bool hasColorTemperature);
+  static bool isTwoFingerSwipeActionAvailable(uint8_t action, bool frontlightPresent, bool hasColorTemperature,
+                                              bool tiltPageTurnAvailable);
   static bool normalizeTwoFingerSwipeActions(CrossPointSettings& settings,
                                              uint8_t CrossPointSettings::* editedField = nullptr);
   static uint8_t sleepTimeoutEnumToMinutes(uint8_t legacyValue);

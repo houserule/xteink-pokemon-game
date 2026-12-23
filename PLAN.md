@@ -690,6 +690,7 @@ Vị trí mã từng ý ở firmware gốc: [inkdesk-backlog.md](docs/developmen
 
 ## Đã xong
 
+- **2026-12-24**: **Tilt Page Turn trong Taps & Gestures**: chọn lật trang bằng nghiêng cho vuốt hai ngón và cử chỉ cạnh, chỉ hiện khi có cảm biến nghiêng; bài kiểm tra host 150 lượt qua. Build giả lập chưa chạy được vì thiếu `wolfssl.pc` trên máy.
 - **2026-12-18 (v2.16.0)**: **8** **Tay bấm / tay cầm Bluetooth trên Plus** (trước đó bỏ, chủ mở lại khi
   ShanWan Q36 dùng được trên X4 Pro và X3 mà không dùng được trên Plus): lỗi trong shim NimBLEIdf - số phiếu của thao
   tác mới lấy từ phiếu cũ còn bit "xong", nên sau bước kết nối mọi callback GATT bị bỏ, tìm dịch vụ HID chờ hết 35 s.

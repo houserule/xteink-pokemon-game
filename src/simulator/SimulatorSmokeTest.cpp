@@ -4857,7 +4857,8 @@ class SimulatorSmokeTest {
     SETTINGS.fromJson(savedNavigationSettings.as<JsonVariantConst>());
     for (const auto action :
          {CrossPointSettings::TWO_FINGER_SWIPE_BACK_HOME, CrossPointSettings::TWO_FINGER_SWIPE_HOME_READER}) {
-      if (!CrossPointSettings::isTwoFingerSwipeActionAvailable(action, false, false))
+      if (!CrossPointSettings::isTwoFingerSwipeActionAvailable(action, false, false,
+                           QuickActions::supportsTiltPageTurn()))
         fail("Navigation swipe unexpectedly requires a frontlight");
       if (gpio.hasTouch()) {
         SETTINGS.leftEdgeUp = action;

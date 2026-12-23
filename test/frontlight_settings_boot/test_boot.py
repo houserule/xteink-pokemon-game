@@ -46,13 +46,17 @@ def harness():
 #include <string>
 #include "HalFrontlight.h"
 #include "src/util/TwoFingerSwipe.h"
+namespace QuickActions {
+inline bool tiltSensorAvailable = false;
+inline bool supportsTiltPageTurn() { return tiltSensorAvailable; }
+}
 struct CrossPointSettings {
 ''' + actions + r'''
   uint8_t leftEdgeUp = 0, leftEdgeDown = 0, rightEdgeUp = 0, rightEdgeDown = 0;
   uint8_t twoFingerSwipeUp = 0, twoFingerSwipeDown = 0, twoFingerSwipeLeft = 0, twoFingerSwipeRight = 0;
   uint8_t frontlightBrightness = 73, frontlightWarmth = 42;
   std::string path;
-  static bool isTwoFingerSwipeActionAvailable(uint8_t, bool, bool);
+  static bool isTwoFingerSwipeActionAvailable(uint8_t, bool, bool, bool);
   static bool normalizeTwoFingerSwipeActions(CrossPointSettings&, uint8_t CrossPointSettings::* = nullptr);
   bool loadFromFile();
 } SETTINGS;
@@ -91,6 +95,11 @@ bool CrossPointSettings::loadFromFile() {
 int main(int argc, char** argv) {
   assert(argc == 4);
   const std::string mode = argv[1];
+  QuickActions::tiltSensorAvailable = mode == "tilt";
+  assert(CrossPointSettings::isTwoFingerSwipeActionAvailable(
+      CrossPointSettings::TWO_FINGER_SWIPE_TOGGLE_TILT_PAGE_TURN, false, false, true));
+  assert(!CrossPointSettings::isTwoFingerSwipeActionAvailable(
+      CrossPointSettings::TWO_FINGER_SWIPE_TOGGLE_TILT_PAGE_TURN, false, false, false));
   frontlight_test::i2c = mode != "pwm";
   frontlight_test::fitted = mode != "absent";
   frontlight_test::warmChannel = mode != "mono";
@@ -136,22 +145,28 @@ def run(cxx, arduinojson):
             [action['BACK_HOME'], action['INCREASE_FONT_SIZE'], action['SELECT_CHAPTER'], action['NEXT_CHAPTER']],
             [action['INCREASE_BRIGHTNESS']] * 4,  # Edge actions may share assignments.
             [255, action['NOT_SET'], action['HOME_READER'], action['DECREASE_FONT_SIZE']],
+            [action['TOGGLE_TILT_PAGE_TURN']] * 4,
         ]
         edge_keys = ['leftEdgeUp', 'leftEdgeDown', 'rightEdgeUp', 'rightEdgeDown']
         two_keys = ['twoFingerSwipeUp', 'twoFingerSwipeDown', 'twoFingerSwipeLeft', 'twoFingerSwipeRight']
         boots = 0
-        for mode in ('i2c', 'pwm', 'mono', 'absent'):
+        for mode in ('i2c', 'pwm', 'mono', 'absent', 'tilt'):
             for light in ('on', 'off'):
                 for values in fixtures:
                     saved = dict(zip(edge_keys, values))
-                    saved.update(zip(two_keys, fixtures[0]))
+                    two_finger_values = fixtures[0]
+                    if values[0] == action['TOGGLE_TILT_PAGE_TURN']:
+                      two_finger_values = [action['TOGGLE_TILT_PAGE_TURN'], action['NEXT_CHAPTER'],
+                                 action['NOT_SET'], action['HOME_READER']]
+                    saved.update(zip(two_keys, two_finger_values))
                     path = work / 'settings.json'
                     path.write_text(json.dumps(saved))
                     expected = dict(saved)
                     for key, value in saved.items():
                         unsupported = (value == 255 or
                                        (mode == 'absent' and value in fixtures[0]) or
-                                       (mode == 'mono' and value in fixtures[0][2:]))
+                                       (mode == 'mono' and value in fixtures[0][2:]) or
+                                       (mode != 'tilt' and value == action['TOGGLE_TILT_PAGE_TURN']))
                         if unsupported:
                             expected[key] = action['NOT_SET']
                     for _ in range(3):

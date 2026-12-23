@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Added
+
+- Assign **Tilt Page Turn** to two-finger swipes and edge gestures on devices with a tilt sensor.
+
 ## [2.19.1] - 2026-12-22
 
 ### Fixed

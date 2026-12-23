@@ -712,6 +712,14 @@ inline std::vector<SettingInfo> getSettingsList(const SdCardFontRegistry* regist
       } else if (setting.nameId == StrId::STR_LONG_PRESS_MENU_ACTION ||
                  setting.nameId == StrId::STR_LONG_PRESS_BACK_ACTION) {
         removeEnumRawValue(setting, static_cast<uint8_t>(CrossPointSettings::LONG_MENU_TOGGLE_TILT_PAGE_TURN));
+      } else if (setting.nameId == StrId::STR_TWO_FINGER_SWIPE_UP ||
+                 setting.nameId == StrId::STR_TWO_FINGER_SWIPE_DOWN ||
+                 setting.nameId == StrId::STR_TWO_FINGER_SWIPE_LEFT ||
+                 setting.nameId == StrId::STR_TWO_FINGER_SWIPE_RIGHT ||
+                 setting.nameId == StrId::STR_LEFT_EDGE_UP || setting.nameId == StrId::STR_LEFT_EDGE_DOWN ||
+                 setting.nameId == StrId::STR_RIGHT_EDGE_UP || setting.nameId == StrId::STR_RIGHT_EDGE_DOWN) {
+        removeEnumRawValue(setting,
+                           static_cast<uint8_t>(CrossPointSettings::TWO_FINGER_SWIPE_TOGGLE_TILT_PAGE_TURN));
       }
     }
   }
