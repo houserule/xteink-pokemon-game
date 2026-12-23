@@ -199,7 +199,7 @@ needs and would otherwise rediscover the hard way. Earlier handoff notes are arc
     `hardware/BoardMetalioPlus`, `EpdiyLcdDriver.*`, BoardConfig's `MetalioPlusBoard.h`/`MetalioPlusLogic.h`/
     `TouchFrameRing.h`/`TouchResetPulse.h` (were `ChamVong.h`/`ChamXung.h`) copied, then translated to English 2026-11-30 (identifiers, comments, log keys - the reader copy no longer diffs cleanly); hand edits marked `xteink-pokemon:` in BoardConfig.h (device,
     profile, `TouchVirtualKeys`, `FrontlightConfig::maxDutyPercent`), FreeInkDisplay.cpp, InputManager (TCA9555
-    keys, cover keys, FT6336U reset/config repair), I2cBusLock.h (Plus bus lock + `i2cReadFailed` bus rebuild,
+    keys, cover keys, FT6336U reset/config repair and garbage-frame release recovery), I2cBusLock.h (Plus bus lock + `i2cReadFailed` bus rebuild,
     used by Rtc/BatteryMonitor), SdmmcBlockDevice.cpp, SDCardManager.cpp, PowerManager.cpp, FrontlightManager.cpp,
     ContentProtection's WolfsslCrypto.cpp (PSA RSA keygen on mbedTLS 4).
   - `libs/network/NimBLEIdf` (new, S31 only): NimBLE-Arduino's API subset on IDF's NimBLE host; BoardConfig.h's

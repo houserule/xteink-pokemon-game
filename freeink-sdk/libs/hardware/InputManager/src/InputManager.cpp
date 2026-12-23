@@ -3269,23 +3269,39 @@ void InputManager::pollFt6336u(const unsigned long now) {
   // Pattern B: last three bytes identical but first differs (e.g. 07 03 03 03) —
   // produces rawX=1795 or rawY=771 which are impossibly out of range and generate
   // phantom touches at the corner of the screen.
+#if FREEINK_DEVICE_METALIO_PLUS
+  namespace plus = freeink::metalio_plus;
+  const int irq = BoardConfig::ACTIVE.touch.irq;
+  const auto frameAction = plus::classifyFt6336Frame(data, touchPressed, irq >= 0 && digitalRead(irq) != 0);
+  // A chip stuck on garbage (brown-out, ESD): check its registers once per run of 100.
+  s_plusGarbageRun = frameAction != plus::Ft6336FrameAction::Process ? s_plusGarbageRun + 1 : 0;
+  if (s_plusGarbageRun == 100) plusEnsureTouchConfig(true, "garbage");
+#else
   const bool uniformGarbage =
       (data[3] == data[4] && data[3] == data[5] && data[3] == data[6]) || (data[4] == data[5] && data[4] == data[6]);
   const int oneCount = (data[3] == 0x01) + (data[4] == 0x01) + (data[5] == 0x01) + (data[6] == 0x01);
   const bool stuckOneGarbage = data[0] == 0x01 && data[1] == 0x01 && (data[2] & 0x0F) == 0x01 && oneCount >= 3;
-#if FREEINK_DEVICE_METALIO_PLUS
-  // A chip stuck on garbage (brown-out, ESD): check its registers once per run of 100.
-  s_plusGarbageRun = (uniformGarbage || stuckOneGarbage) && data[2] != 0 ? s_plusGarbageRun + 1 : 0;
-  if (s_plusGarbageRun == 100) plusEnsureTouchConfig(true, "garbage");
-#endif
   if (uniformGarbage || stuckOneGarbage) {
-    // Do not let a one-byte glitch latch the input loop into continuous reads.
     if (touchPressed && BoardConfig::ACTIVE.touch.irq >= 0 && digitalRead(BoardConfig::ACTIVE.touch.irq) != 0) {
       touchPressed = false;
       touchPoint.valid = false;
     }
     return;
   }
+#endif
+#if FREEINK_DEVICE_METALIO_PLUS
+  if (frameAction != plus::Ft6336FrameAction::Process) {
+    if (frameAction == plus::Ft6336FrameAction::Release) {
+      // IRQ high confirms contact ended; preserve the release edge so a tap is not discarded.
+      touchReleasedEvent = true;
+      lastTouchHeldDurationMs = now - touchDownPoint.timestamp;
+      touchUpPoint = touchPoint;
+      touchPressed = false;
+      touchPoint.valid = false;
+    }
+    return;
+  }
+#endif
 
   const uint8_t numPoints = data[2] & 0x0F;
   const uint8_t eventFlag = (data[3] >> 6) & 0x03;  // 0=down, 1=up, 2=contact

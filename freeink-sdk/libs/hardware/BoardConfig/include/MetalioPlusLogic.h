@@ -11,6 +11,18 @@
 namespace freeink {
 namespace metalio_plus {
 
+enum class Ft6336FrameAction : uint8_t { Process, Ignore, Release };
+
+inline Ft6336FrameAction classifyFt6336Frame(const uint8_t data[7], bool contactActive, bool irqHigh) {
+  if ((data[2] & 0x0F) == 0) return Ft6336FrameAction::Process;
+  const bool uniformGarbage =
+      (data[3] == data[4] && data[3] == data[5] && data[3] == data[6]) || (data[4] == data[5] && data[4] == data[6]);
+  const int oneCount = (data[3] == 0x01) + (data[4] == 0x01) + (data[5] == 0x01) + (data[6] == 0x01);
+  const bool stuckOneGarbage = data[0] == 0x01 && data[1] == 0x01 && (data[2] & 0x0F) == 0x01 && oneCount >= 3;
+  if (!uniformGarbage && !stuckOneGarbage) return Ft6336FrameAction::Process;
+  return contactActive && irqHigh ? Ft6336FrameAction::Release : Ft6336FrameAction::Ignore;
+}
+
 // --- Cover keys ---------------------------------------------------------------
 // The FT6336U reports the printed keys below the panel as points beyond the panel's raw Y range, around X 100 / 200 /
 // 300 (vendor config.h: Y~1600 +-30). xteink-pokemon: units differ - Mikeung/metalio-4plus-firmware measured the key

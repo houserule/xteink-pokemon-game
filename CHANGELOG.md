@@ -1,5 +1,10 @@
 ## [Unreleased]
 
+### Fixed
+
+- **Metalio Plus touch taps occasionally did nothing.** A malformed FT6336U frame could silently cancel an active touch;
+  it now reports the release, and idle frames still finish the tap normally.
+
 ## [2.19.1] - 2026-12-22
 
 ### Fixed
